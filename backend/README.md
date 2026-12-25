@@ -76,4 +76,6 @@ Other models, opinion only, on the 60 tuning offers (scams flagged, genuine wron
 - MCA and GSTIN are not connected; official sites come from Wikidata, so small companies usually get **Verify**.
 - LinkedIn profiles are not checked, and links in offers are never opened.
 - Mostly English, with a few common Hinglish phrases. Voice notes are not supported yet.
-- Student endpoints have no login or rate limit. Add both before putting this on the internet.
+- An offer that was only partly read (Tamil, Hindi or other scripts, long PDFs, unreadable images) never gets **Safe**, but a fee demand in that part is not detected.
+- Students have no login, and anyone with a case link can open that case.
+- Usage limits are off by default and switched on by [`deploy/`](../deploy/README.md). They are kept in memory, so run one server process.

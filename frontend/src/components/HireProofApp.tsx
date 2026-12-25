@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, ShieldAlert } from 'lucide-react';
+import { ChevronDown, ChevronUp, Hourglass, ShieldAlert } from 'lucide-react';
 import {
+  BusyError,
+  OFFLINE,
   createCase,
   fetchHealth,
   getCase,
@@ -55,12 +57,15 @@ function saveRecentCase(entry: RecentCaseItem) {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** The server finishes a scan even if this device disconnects, so fetch the saved result. */
+/**
+ * The server finishes a scan even if this device disconnects, so fetch the saved result.
+ * Returns a case without a report when the server restarted and the scan must begin again.
+ */
 async function waitForSavedReport(id: string, signal: AbortSignal): Promise<CaseView | null> {
-  for (let i = 0; i < 60 && !signal.aborted; i += 1) {
+  for (let i = 0; i < 150 && !signal.aborted; i += 1) {
     try {
       const saved = await getCase(id);
-      if (saved.report) return saved;
+      if (saved.report || saved.running === false) return saved;
     } catch {
       // offline for a moment: keep trying
     }
@@ -83,6 +88,7 @@ export function HireProofApp() {
   // Active investigation / report state
   const [caseData, setCaseData] = useState<CaseView | null>(null);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [isWaiting, setIsWaiting] = useState(false);
   const [plans, setPlans] = useState<PlanEvent[]>([]);
   const [activeCheck, setActiveCheck] = useState<string | null>(null);
   const [evidence, setEvidence] = useState<EvidenceItem[]>([]);
@@ -108,10 +114,11 @@ export function HireProofApp() {
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
   }, []);
 
-  // Poll health once on load
+  // Check the server on load, and keep trying while it is starting or offline
   useEffect(() => {
     let mounted = true;
-    fetchHealth()
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = () => fetchHealth()
       .then((h) => {
         if (mounted) {
           setHealth(h);
@@ -119,10 +126,14 @@ export function HireProofApp() {
         }
       })
       .catch(() => {
-        if (mounted) setHealthError(true);
+        if (!mounted) return;
+        setHealthError(true);
+        timer = setTimeout(poll, 10_000);
       });
+    poll();
     return () => {
       mounted = false;
+      clearTimeout(timer);
     };
   }, []);
 
@@ -153,12 +164,13 @@ export function HireProofApp() {
   }, []);
 
   const runStream = useCallback(
-    async (c: CaseView, initialEvidence: EvidenceItem[] = []) => {
+    async (c: CaseView, initialEvidence: EvidenceItem[] = [], isRetry = false): Promise<void> => {
       abortRef.current?.abort();
       const ctrl = new AbortController();
       abortRef.current = ctrl;
 
       setIsStreaming(true);
+      setIsWaiting(false);
       setStreamError(null);
       setPlans([]);
       setActiveCheck(null);
@@ -170,7 +182,9 @@ export function HireProofApp() {
         await streamInvestigation(
           c.id,
           {
+            onWaiting: () => setIsWaiting(true),
             onPlan: (plan) => {
+              setIsWaiting(false);
               setPlans((prev) => [...prev, plan]);
               setActiveCheck(plan.next);
             },
@@ -204,6 +218,10 @@ export function HireProofApp() {
         );
       } catch (err) {
         if ((err as Error)?.name === 'AbortError') return;
+        if (err instanceof BusyError) {
+          finished = true;
+          setStreamError(err.message);
+        }
         // Disconnected, or this offer is already being checked: the block below picks up the result.
       }
       if (!finished && !ctrl.signal.aborted) {
@@ -222,6 +240,8 @@ export function HireProofApp() {
               created: saved.created,
             })
           );
+        } else if (saved && !isRetry) {
+          return runStream(saved, saved.evidence || [], true);
         } else {
           setStreamError('The connection was lost. Do not pay. Check your internet and scan again.');
         }
@@ -312,7 +332,8 @@ export function HireProofApp() {
       setIsSubmitting(false);
       await runStream(created, []);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Failed to create case.');
+      // The browser throws a TypeError when it cannot reach the server at all
+      setFormError(err instanceof Error && !(err instanceof TypeError) ? err.message : OFFLINE);
       setIsSubmitting(false);
     }
   };
@@ -401,6 +422,16 @@ export function HireProofApp() {
                   <div className="flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 shadow-xs">
                     <ShieldAlert className="h-4 w-4 shrink-0 text-rose-600" />
                     <span>{streamError}</span>
+                  </div>
+                )}
+
+                {isStreaming && isWaiting && (
+                  <div
+                    role="status"
+                    className="flex items-center gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 shadow-xs"
+                  >
+                    <Hourglass className="h-4 w-4 shrink-0 text-amber-600" />
+                    <span>Other offers are being checked first. Yours will start soon. Do not pay yet.</span>
                   </div>
                 )}
 

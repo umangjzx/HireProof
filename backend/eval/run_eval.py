@@ -33,6 +33,7 @@ if args.show and args.split in ("exam2", "exam3"):
 os.environ["DATABASE_URL"] = "sqlite:///" + tempfile.mkdtemp().replace("\\", "/") + "/eval.db"
 
 from app import config, extract, graph, llm, store, tools  # noqa: E402
+from app.intake import clean, unread_script  # noqa: E402
 from app.redact import redact  # noqa: E402
 
 CACHE = HERE / ".cache.json"
@@ -79,8 +80,9 @@ def full(o):
         raise tools.Unavailable("offline")
     tools.official_site, tools.domain_age = site, age
     tools.dmarc_policy = tools.careers_link = offline
-    text = redact(o["text"])
-    rep = list(graph.investigate(o["id"], text, extract.extract(text, []), {}, []))[-1]
+    text = redact(clean(o["text"]))
+    claims = {**extract.extract(text, []), "not_read": ["other script"] if unread_script(text) else []}
+    rep = list(graph.investigate(o["id"], text, claims, {}, []))[-1]
     return rep["verdict"], [f"{f['level']}: {f['title']}" for f in rep["red_flags"]]
 
 

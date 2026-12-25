@@ -154,6 +154,8 @@ def money(st):
                 out.append(ev(check, "info", "Payee name resembles the company name", "Still never pay to be hired.", "Your UPI app"))
             else:
                 out.append(ev(check, "red", f"Payee \"{payee}\" is not {c['company']}", "The money would go to someone else.", "Your UPI app"))
+    # Something we could not read may ask for money, so never call the money check good.
+    out += [ev(check, "unknown", "Not all of this offer was checked", why + " Read that part yourself and do not pay.") for why in c.get("not_read", [])]
     return out or [ev(check, "good", "No payment, OTP or document request found")]
 
 

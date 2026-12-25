@@ -16,3 +16,12 @@ FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000")
 TESSERACT_CMD = os.getenv("TESSERACT_CMD", "")
 MAX_UPLOAD = 10 * 1024 * 1024
 MAX_TEXT = 20_000
+
+# Usage limits. 0 = no limit, which suits your own computer. deploy/compose.yml sets them for a public server.
+SCANS_PER_HOUR = int(os.getenv("SCANS_PER_HOUR", "0"))  # per network address, counting re-checks
+SCANS_PER_DAY = int(os.getenv("SCANS_PER_DAY", "0"))  # everyone together
+REPORTS_PER_HOUR = int(os.getenv("REPORTS_PER_HOUR", "0"))  # per network address
+WRONG_LOGINS = int(os.getenv("WRONG_LOGINS", "10"))  # per network address in 15 minutes
+MAX_RUNNING = int(os.getenv("MAX_RUNNING", "2"))  # offers investigated at the same time
+MAX_WAITING = int(os.getenv("MAX_WAITING", "10"))  # more than this are asked to come back later
+TRUST_PROXY = os.getenv("TRUST_PROXY", "") == "1"  # only when our own web server sets X-Real-IP

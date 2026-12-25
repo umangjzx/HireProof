@@ -10,7 +10,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app import main, store, tools
+from app import limits, main, store, tools
 
 SITES = {"brightleaf systems": ("brightleaf.example", "Brightleaf Systems")}
 
@@ -19,6 +19,7 @@ SITES = {"brightleaf systems": ("brightleaf.example", "Brightleaf Systems")}
 def client(monkeypatch):
     store.Base.metadata.drop_all(store.engine)
     store.init()
+    limits._hits.clear()
 
     def site(name):
         hit = SITES.get(tools.norm_name(name))

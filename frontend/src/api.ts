@@ -12,6 +12,11 @@ import type {
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE?.replace(/\/$/, '') ?? '';
 
+export const OFFLINE = 'HireProof cannot be reached right now. Do not pay. Check your internet and try again in a minute.';
+
+/** The server is limiting use. Waiting for a saved result will not help. */
+export class BusyError extends Error {}
+
 async function parseError(res: Response): Promise<string> {
   try {
     const body = await res.json();
@@ -21,7 +26,7 @@ async function parseError(res: Response): Promise<string> {
   } catch {
     // fallback below
   }
-  return `Request failed (${res.status})`;
+  return res.status >= 500 ? OFFLINE : `Request failed (${res.status})`;
 }
 
 export async function fetchHealth(): Promise<HealthResponse> {
@@ -75,6 +80,8 @@ export interface InvestigateHandlers {
   onEvidence: (event: EvidenceEvent) => void;
   onReport: (event: ReportEvent) => void;
   onError: (message: string) => void;
+  /** Other offers are being checked first. */
+  onWaiting: () => void;
 }
 
 /**
@@ -92,7 +99,8 @@ export async function streamInvestigation(
   });
 
   if (!res.ok) {
-    throw new Error(await parseError(res));
+    const message = await parseError(res);
+    throw res.status === 429 || res.status === 503 ? new BusyError(message) : new Error(message);
   }
   if (!res.body) {
     throw new Error('Streaming is not supported in this browser.');
@@ -125,6 +133,8 @@ export async function streamInvestigation(
         handlers.onEvidence(payload as EvidenceEvent);
       } else if (eventName === 'report' || payload.type === 'report') {
         handlers.onReport(payload as ReportEvent);
+      } else if (eventName === 'waiting') {
+        handlers.onWaiting();
       } else if (eventName === 'failed') {
         handlers.onError(payload?.message || 'Investigation failed unexpectedly.');
       }

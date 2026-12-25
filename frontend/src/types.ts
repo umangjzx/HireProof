@@ -82,6 +82,8 @@ export interface CaseView {
   evidence: EvidenceItem[];
   report: ReportData | null;
   verdict: VerdictType | null;
+  /** True while the server is checking this offer. */
+  running?: boolean;
 }
 
 export interface PlanEvent {

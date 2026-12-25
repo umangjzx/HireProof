@@ -1,0 +1,6 @@
+*
+!app/
+!app/**
+**/__pycache__
+!requirements.txt
+!constraints.txt

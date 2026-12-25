@@ -30,7 +30,7 @@ flowchart LR
 - **Fixed safety rules** are plain code. A request for a fee, OTP, UPI PIN or card details means Do Not Pay, whatever the AI says.
 - **The AI's own opinion** is only one warning. It can never make an offer Safe.
 - **Reported scams** help warn the next student, through a portal for the placement cell.
-- **Privacy:** the AI runs on your own computer, and Aadhaar, PAN and bank numbers are hidden before it reads the offer. Links in offers are never opened.
+- **Privacy:** the AI runs on the same computer as HireProof, not with an outside company, and Aadhaar, PAN and bank numbers are hidden before it reads the offer. Links in offers are never opened.
 
 ## Run it
 
@@ -62,6 +62,8 @@ npm run dev
 
 Open http://localhost:3000. To use the placement portal, set `STAFF_TOKEN` in `backend/.env` first.
 
+To put a demo online, see the [Azure guide](deploy/README.md).
+
 ## Accuracy
 
 Tested on 30 scam and 30 genuine offers that were not used to write the rules:
@@ -81,7 +83,7 @@ Details are in the [backend README](backend/README.md#accuracy).
 This is a working prototype, not a finished product.
 
 - Safe means no major red flags were found. It is not a guarantee.
-- There are no student accounts or rate limits yet, so do not put it on the internet as it is.
+- There are no student accounts, privacy policy or way to delete a case yet, so online use is only for demos with made-up offers.
 - It can be installed on a phone, but only once it is hosted over HTTPS ([how to try it on Android now](frontend/README.md#install-on-a-phone)).
 - Small companies usually get Verify, because public directories often do not list them.
 - It works best in English, with some common Hinglish phrases.
@@ -96,6 +98,7 @@ Next.js, React, Tailwind CSS, FastAPI, LangGraph, Ollama (`llama3.2`), SQLite, T
 |---|---|
 | [`backend/`](backend/README.md) | Agents, safety rules, API, tests and accuracy tool |
 | [`frontend/`](frontend/README.md) | The web app |
+| [`deploy/`](deploy/README.md) | Server setup for Azure |
 | [`deck/`](deck/) and [`HireProof.pptx`](HireProof.pptx) | Pitch deck |
 | [`IDEA.md`](IDEA.md) | The full idea and plan |
 

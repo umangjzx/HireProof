@@ -7,16 +7,16 @@ import threading
 from collections import Counter
 from datetime import datetime, timezone
 
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
-from . import config, store
+from . import config, limits, store
 from .extract import EMAIL, FREE_MAIL, NOT_SENDER, base_domain, extract
 from .graph import STALE, investigate
-from .intake import IntakeError, parse_upi, read_upload
+from .intake import IntakeError, clean, parse_upi, read_upload, unread_script
 from .redact import redact
 
 log = logging.getLogger("hireproof")
@@ -25,6 +25,7 @@ app = FastAPI(title="HireProof API", version="0.1")
 app.add_middleware(CORSMiddleware, allow_origins=[config.FRONTEND_ORIGIN], allow_methods=["*"], allow_headers=["*"])
 _running: set[str] = set()
 _lock = threading.Lock()
+_slots = threading.Semaphore(config.MAX_RUNNING)
 
 
 def _case(s, case_id: str) -> store.Case:
@@ -41,7 +42,7 @@ def _utc(t: datetime) -> str:
 
 def _view(c: store.Case) -> dict:
     return {"id": c.id, "created": _utc(c.created), "text": c.text, "claims": c.claims, "answers": c.answers,
-            "evidence": c.evidence, "report": c.report, "verdict": c.verdict}
+            "evidence": c.evidence, "report": c.report, "verdict": c.verdict, "running": c.id in _running}
 
 
 @app.get("/api/health")
@@ -49,16 +50,20 @@ def health():
     return {"ok": True, "llm": config.LLM_PROVIDER, "portal": bool(config.STAFF_TOKEN)}
 
 
-@app.post("/api/cases", status_code=201)
+@app.post("/api/cases", status_code=201, dependencies=[Depends(limits.scan)])
 def create_case(text: str = Form("", max_length=config.MAX_TEXT), file: UploadFile | None = File(None)):
     """Scan an offer: pasted text, a PDF, a screenshot or a QR code. The upload itself is not kept."""
-    codes, parts = [], [text.strip()]
+    codes, parts, not_read = [], [text.strip()], []
     if file is not None:
         try:
             up = read_upload(file.file.read(config.MAX_UPLOAD + 1))
         except IntakeError as e:
             raise HTTPException(422, str(e)) from e
         parts.append(up["text"].strip())
+        if up["not_read"]:
+            not_read.append(up["not_read"])
+        elif len(up["text"].strip()) < 15 and not up["codes"]:
+            not_read.append("No text could be read from the attached file.")
         for code in up["codes"]:
             upi = parse_upi(code)
             if upi:
@@ -66,11 +71,16 @@ def create_case(text: str = Form("", max_length=config.MAX_TEXT), file: UploadFi
                 parts.append(f"[QR code pays to UPI ID {upi['id']}]")
             else:
                 parts.append(f"[QR code contains: {code[:300]}]")
-    full = redact("\n".join(p for p in parts if p))[:config.MAX_TEXT]
+    full = redact(clean("\n".join(p for p in parts if p)))
+    if len(full) > config.MAX_TEXT:
+        full = full[:config.MAX_TEXT]
+        not_read.append("The offer is very long, so its last part was not read.")
+    if unread_script(full):
+        not_read.append("Part of the offer is in a language or lettering that our rules cannot read.")
     if len(full) < 15:
         raise HTTPException(422, "We could not read enough text. Paste the offer or upload a clearer image.")
     with store.Session.begin() as s:
-        c = store.Case(text=full, claims=extract(full, codes), answers={}, evidence=[])
+        c = store.Case(text=full, claims={**extract(full, codes), "not_read": not_read}, answers={}, evidence=[])
         s.add(c)
         s.flush()
         return _view(c)
@@ -121,13 +131,22 @@ def run_case(case_id: str):
     with _lock:
         if case_id in _running:
             raise HTTPException(409, "This offer is already being checked")
+        if len(_running) >= config.MAX_RUNNING + config.MAX_WAITING:
+            raise HTTPException(503, "Many offers are being checked right now. Do not pay. Try again in a few minutes.",
+                                headers={"Retry-After": "120"})
         _running.add(case_id)
     q: queue.Queue = queue.Queue()
 
     def work():
-        for chunk in _events(case_id):
-            q.put(chunk)
-        q.put(None)
+        if not _slots.acquire(blocking=False):
+            q.put("event: waiting\ndata: {}\n\n")
+            _slots.acquire()
+        try:
+            for chunk in _events(case_id):
+                q.put(chunk)
+        finally:
+            _slots.release()
+            q.put(None)
     threading.Thread(target=work, daemon=True).start()
     return StreamingResponse(_follow(q), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
 
@@ -139,7 +158,7 @@ class Answers(BaseModel):
     payee_name: str | None = Field(None, max_length=80)
 
 
-@app.post("/api/cases/{case_id}/answers")
+@app.post("/api/cases/{case_id}/answers", dependencies=[Depends(limits.scan)])
 def answer(case_id: str, body: Answers):
     """Save the student's answers. Call /investigate again to redo only the affected checks."""
     given = {k: (v or "").strip() for k, v in body.model_dump(exclude_unset=True).items()}
@@ -169,10 +188,10 @@ def answer(case_id: str, body: Answers):
             return _view(c)
 
 
-@app.post("/api/cases/{case_id}/report", status_code=201)
+@app.post("/api/cases/{case_id}/report", status_code=201, dependencies=[Depends(limits.report)])
 def report_case(case_id: str):
     """Send the offer to the placement cell and link its contacts into the scam graph."""
-    with store.Session.begin() as s:
+    with _lock, store.Session.begin() as s:  # a double tap must not make two reports
         c = _case(s, case_id)
         if not c.report:
             raise HTTPException(409, "Check the offer before reporting it")
@@ -187,10 +206,14 @@ def report_case(case_id: str):
 
 
 # ---- Placement cell portal ----
-def staff(authorization: str = Header("")):
+def staff(request: Request, authorization: str = Header("")):
     if not config.STAFF_TOKEN:
         raise HTTPException(503, "The portal is off. Set STAFF_TOKEN in backend/.env")
+    who = limits.address(request)
+    limits.check_logins(who)
     if not secrets.compare_digest(authorization.encode(), f"Bearer {config.STAFF_TOKEN}".encode()):
+        if authorization:
+            limits.wrong_login(who)
         raise HTTPException(401, "Staff access only")
 
 

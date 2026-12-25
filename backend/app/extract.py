@@ -12,7 +12,7 @@ NOT_SENDER = {"linkedin.com", "whatsapp.com", "wa.me", "t.me", "telegram.me", "i
               "internshala.com", "indeed.com", "zoom.us", "microsoft.com"}
 SHORTENERS = {"bit.ly", "tinyurl.com", "goo.gl", "cutt.ly", "t.ly", "rb.gy", "is.gd", "shorturl.at"}
 
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}")
+EMAIL = re.compile(r"[\w.+-]{1,64}@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}")
 UPI = re.compile(r"(?<![\w.+-])[\w.-]{2,}@[A-Za-z]{2,}\b(?!\.[A-Za-z]|[\w-]*\.)")
 URL = re.compile(r"(?i)\b(?:https?://|www\.)[^\s<>\"')\]]+")
 PHONE = re.compile(r"(?<!\d)(?:\+?91[ -]?|0)?([6-9]\d{4}[ -]?\d{5})(?!\d)")
