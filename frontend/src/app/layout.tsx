@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
@@ -10,6 +10,14 @@ export const metadata: Metadata = {
   title: 'HireProof — FirstJob Firewall',
   description:
     'An agentic AI firewall that investigates a job or internship offer before a student pays or shares documents.',
+  appleWebApp: { capable: true, title: 'HireProof', statusBarStyle: 'default' },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#F4F7FC',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

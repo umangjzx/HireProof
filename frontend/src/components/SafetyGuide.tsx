@@ -83,7 +83,7 @@ export const SafetyGuide: React.FC = () => {
       </div>
 
       {/* Pipeline Steps */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         {pipeline.map((p, idx) => (
           <div key={p.step} className="glass-panel relative rounded-3xl p-5 space-y-2.5">
             <div className="flex items-center justify-between">
@@ -111,7 +111,7 @@ export const SafetyGuide: React.FC = () => {
           </h3>
         </div>
 
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {[
             { icon: Wallet, name: 'Financial Scam Detection', iconBg: 'bg-rose-50 text-rose-600 border-rose-100', desc: 'Catches hiring fees, security/laptop deposits, OTP, UPI PIN, bank card CVV, money-mule language, paid-task traps, and remote-access apps.' },
             { icon: Building2, name: 'Company Verification', iconBg: 'bg-sky-50 text-sky-600 border-sky-100', desc: 'Cross-references Wikidata for the real official domain, detects lookalike spellings, checks RDAP domain age, and inspects careers pages.' },
@@ -137,7 +137,7 @@ export const SafetyGuide: React.FC = () => {
       </div>
 
       {/* Document Hygiene & Emergency Kit */}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="glass-panel rounded-3xl p-6 space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-600">
@@ -207,7 +207,7 @@ export const SafetyGuide: React.FC = () => {
             Honest Limits &amp; Design Guarantees
           </h3>
         </div>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {limits.map((item) => (
             <div
               key={item.q}

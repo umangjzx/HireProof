@@ -10,9 +10,11 @@ import {
   streamInvestigation,
   submitAnswers,
 } from '../api';
+import { BottomNav } from './BottomNav';
 import { ClaimsStrip } from './ClaimsStrip';
 import { EvidenceReport } from './EvidenceReport';
 import { Header, type AppTab } from './Header';
+import { InstallPrompt } from './InstallPrompt';
 import { InvestigationTheater } from './InvestigationTheater';
 import { OfferScanner } from './OfferScanner';
 import { PlacementPortal } from './PlacementPortal';
@@ -51,6 +53,22 @@ function saveRecentCase(entry: RecentCaseItem) {
   return next;
 }
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The server finishes a scan even if this device disconnects, so fetch the saved result. */
+async function waitForSavedReport(id: string, signal: AbortSignal): Promise<CaseView | null> {
+  for (let i = 0; i < 60 && !signal.aborted; i += 1) {
+    try {
+      const saved = await getCase(id);
+      if (saved.report) return saved;
+    } catch {
+      // offline for a moment: keep trying
+    }
+    await wait(2000);
+  }
+  return null;
+}
+
 export function HireProofApp() {
   const [activeTab, setActiveTab] = useState<AppTab>('scanner');
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -85,6 +103,10 @@ export function HireProofApp() {
 
   // Browser storage does not exist on the server, so read it after the page loads
   useEffect(() => setRecentCases(loadRecentCases()), []);
+
+  useEffect(() => {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }, []);
 
   // Poll health once on load
   useEffect(() => {
@@ -142,6 +164,7 @@ export function HireProofApp() {
       setActiveCheck(null);
       setEvidence(initialEvidence);
       setReport(null);
+      let finished = false;
 
       try {
         await streamInvestigation(
@@ -155,6 +178,7 @@ export function HireProofApp() {
               setEvidence((prev) => [...prev, ev]);
             },
             onReport: (rep) => {
+              finished = true;
               const { type: _type, ...reportBody } = rep;
               setReport(reportBody);
               setActiveCheck(null);
@@ -170,6 +194,7 @@ export function HireProofApp() {
               );
             },
             onError: (msg) => {
+              finished = true;
               setStreamError(msg);
               setIsStreaming(false);
               setActiveCheck(null);
@@ -179,11 +204,31 @@ export function HireProofApp() {
         );
       } catch (err) {
         if ((err as Error)?.name === 'AbortError') return;
-        setStreamError(err instanceof Error ? err.message : 'Investigation stream failed.');
-      } finally {
-        setIsStreaming(false);
-        setActiveCheck(null);
+        // Disconnected, or this offer is already being checked: the block below picks up the result.
       }
+      if (!finished && !ctrl.signal.aborted) {
+        const saved = await waitForSavedReport(c.id, ctrl.signal);
+        if (ctrl.signal.aborted) return;
+        if (saved?.report) {
+          setCaseData(saved);
+          setEvidence(saved.evidence);
+          setReport(saved.report);
+          setRecentCases(
+            saveRecentCase({
+              id: saved.id,
+              company: saved.claims.company,
+              role: saved.claims.role,
+              verdict: saved.verdict,
+              created: saved.created,
+            })
+          );
+        } else {
+          setStreamError('The connection was lost. Do not pay. Check your internet and scan again.');
+        }
+      }
+      if (ctrl.signal.aborted) return;
+      setIsStreaming(false);
+      setActiveCheck(null);
     },
     []
   );
@@ -330,6 +375,8 @@ export function HireProofApp() {
         {activeTab === 'scanner' && (
           <div className="space-y-6">
             {!caseData ? (
+              <>
+              <InstallPrompt />
               <OfferScanner
                 text={offerText}
                 onTextChange={setOfferText}
@@ -338,11 +385,16 @@ export function HireProofApp() {
                 isSubmitting={isSubmitting}
                 error={formError}
                 onSubmit={handleStartInvestigation}
+                recentCases={recentCases}
+                onSelectRecent={openSavedCase}
               />
+              </>
             ) : (
-              <div className="space-y-6">
-                {/* Extracted Claims Strip */}
-                <ClaimsStrip claims={caseData.claims} redactedCount={redactedCount} />
+              <div className="flex flex-col gap-6">
+                {/* Extracted Claims Strip: after the verdict on phones, so the answer comes first */}
+                <div className={report ? 'order-1 sm:order-none' : undefined}>
+                  <ClaimsStrip claims={caseData.claims} redactedCount={redactedCount} />
+                </div>
 
                 {/* Stream Failure Banner */}
                 {streamError && (
@@ -378,7 +430,7 @@ export function HireProofApp() {
                     />
 
                     {/* Collapsible Agent Trace */}
-                    <div className="pt-2">
+                    <div className="order-2 pt-2 sm:order-none">
                       <button
                         type="button"
                         onClick={() => setShowTraceAfterReport((v) => !v)}
@@ -415,7 +467,7 @@ export function HireProofApp() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200/80 bg-white/70 py-5 text-center text-xs text-slate-500 backdrop-blur-md">
+      <footer className="border-t border-slate-200/80 bg-white/70 py-5 pb-28 sm:pb-5 text-center text-xs text-slate-500 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6 lg:px-8">
           <span>
             <strong className="text-slate-900">HireProof</strong> · FirstJob Firewall — Protect
@@ -438,6 +490,8 @@ export function HireProofApp() {
           </span>
         </div>
       </footer>
+
+      <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
     </div>
   );
 }

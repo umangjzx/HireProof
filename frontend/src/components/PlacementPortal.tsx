@@ -342,7 +342,7 @@ export const PlacementPortal: React.FC<PlacementPortalProps> = ({
       </div>
 
       {/* KPI Row */}
-      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-5">
         {[
           { label: 'Offers Scanned', value: dashboard.offers_checked, icon: BarChart3, iconWrap: 'bg-sky-50 text-sky-600 border-sky-100' },
           { label: 'Do Not Pay', value: dashboard.verdicts.do_not_pay, icon: ShieldAlert, iconWrap: 'bg-rose-50 text-rose-600 border-rose-100' },
@@ -370,7 +370,7 @@ export const PlacementPortal: React.FC<PlacementPortalProps> = ({
       </div>
 
       {/* Analytics Row */}
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="glass-panel rounded-3xl p-5 sm:p-6 lg:col-span-5 space-y-4">
           <h3 className="font-display text-sm font-bold text-slate-900">Verdict Breakdown</h3>
           <VerdictDonut dashboard={dashboard} />

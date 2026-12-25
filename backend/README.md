@@ -24,7 +24,7 @@ Tests: `.venv\Scripts\python -m pytest`
 | File | Job |
 |---|---|
 | `intake.py`, `redact.py`, `extract.py` | Read text, PDF, screenshot or QR; hide personal numbers; pull out claims |
-| `rules.py` | Safety floor in plain code: fee, OTP, UPI PIN, bank card, "pay to receive", money mule, paid tasks, screen-sharing apps and backdoor jobs always mean Do Not Pay |
+| `rules.py` | Safety floor in plain code: fee, OTP, UPI PIN, bank card, "pay to receive", money mule, paid tasks, screen-sharing apps, backdoor jobs and a staff-confirmed scam UPI ID always mean Do Not Pay |
 | `agents.py`, `tools.py` | Company, Recruiter, Financial, Authenticity and Threat agents, and their lookups |
 | `graph.py` | LangGraph Supervisor: picks the next check from what was found so far |
 | `verdict.py` | Verdict, confidence, skeptic review, advice |

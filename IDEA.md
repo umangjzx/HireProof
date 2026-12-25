@@ -108,7 +108,7 @@ UPI IDs and phone numbers are visible to placement staff only, and stay labelled
 
 ## Tech stack
 
-Next.js (PWA planned) · FastAPI · LangGraph · vision-capable LLM plus OCR and QR decoding · PostgreSQL with pgvector · Redis queue for long checks · Docker
+Next.js (installable PWA) · FastAPI · LangGraph · vision-capable LLM plus OCR and QR decoding · PostgreSQL with pgvector · Redis queue for long checks · Docker
 
 ## Build plan
 

@@ -1,9 +1,11 @@
 import json
 import logging
+import queue
 import re
 import secrets
 import threading
 from collections import Counter
+from datetime import datetime, timezone
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -32,8 +34,13 @@ def _case(s, case_id: str) -> store.Case:
     return c
 
 
+def _utc(t: datetime) -> str:
+    """SQLite drops the time zone, so say it is UTC or browsers show the wrong time."""
+    return (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).isoformat()
+
+
 def _view(c: store.Case) -> dict:
-    return {"id": c.id, "created": c.created, "text": c.text, "claims": c.claims, "answers": c.answers,
+    return {"id": c.id, "created": _utc(c.created), "text": c.text, "claims": c.claims, "answers": c.answers,
             "evidence": c.evidence, "report": c.report, "verdict": c.verdict}
 
 
@@ -98,16 +105,31 @@ def _events(case_id: str):
             _running.discard(case_id)
 
 
+def _follow(q: queue.Queue):
+    while (chunk := q.get()) is not None:
+        yield chunk
+
+
 @app.post("/api/cases/{case_id}/investigate")
 def run_case(case_id: str):
-    """Runs the agents and streams every step as server-sent events."""
+    """Runs the agents and streams every step as server-sent events.
+
+    The work runs in its own thread, so it finishes and is saved even if the phone disconnects.
+    """
     with store.Session() as s:
         _case(s, case_id)
     with _lock:
         if case_id in _running:
             raise HTTPException(409, "This offer is already being checked")
         _running.add(case_id)
-    return StreamingResponse(_events(case_id), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+    q: queue.Queue = queue.Queue()
+
+    def work():
+        for chunk in _events(case_id):
+            q.put(chunk)
+        q.put(None)
+    threading.Thread(target=work, daemon=True).start()
+    return StreamingResponse(_follow(q), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
 
 
 class Answers(BaseModel):
@@ -178,7 +200,7 @@ def reports(status: str | None = None, limit: int = 100):
         q = select(store.Report).order_by(store.Report.id.desc()).limit(min(max(limit, 1), 500))
         if status:
             q = q.where(store.Report.status == status)
-        return [{"id": r.id, "created": r.created, "status": r.status, "case_id": r.case_id, "verdict": r.case.verdict,
+        return [{"id": r.id, "created": _utc(r.created), "status": r.status, "case_id": r.case_id, "verdict": r.case.verdict,
                  "company": r.case.claims["company"], "role": r.case.claims["role"], "text": r.case.text,
                  "red_flags": [f["title"] for f in (r.case.report or {}).get("red_flags", [])],
                  "indicators": [{"kind": i.kind, "value": i.value} for i in r.indicators]} for r in s.scalars(q)]

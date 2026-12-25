@@ -222,14 +222,14 @@ ${caseData.text.slice(0, 800)}`;
             </div>
 
             {/* Confidence Bar & Skeptic Note */}
-            <div className="grid gap-3 pt-1 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
               <div className="rounded-2xl border border-slate-200/80 bg-white/85 p-4 shadow-xs">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold uppercase tracking-wider text-slate-500">
                     Evidence Confidence
                   </span>
                   <span className="font-mono font-bold uppercase text-slate-900">
-                    {report.confidence.level} ({report.confidence.settled}/{report.confidence.of})
+                    {report.confidence.level}
                   </span>
                 </div>
                 <div className="mt-2.5 grid grid-cols-5 gap-1.5">
@@ -249,7 +249,10 @@ ${caseData.text.slice(0, 800)}`;
                   ))}
                 </div>
                 <p className="mt-2 text-[11px] text-slate-500">
-                  Based on independent source checks settled, never on AI guesswork.
+                  {report.confidence.settled} of {report.confidence.of} areas could be checked.
+                  {report.verdict === 'do_not_pay' && report.confidence.level === 'high'
+                    ? ' One dangerous request is enough for this verdict.'
+                    : ''}
                 </p>
               </div>
 
@@ -294,7 +297,11 @@ ${caseData.text.slice(0, 800)}`;
                 type="button"
                 disabled={reportSubmitting}
                 onClick={onReportToPortal}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-rose-600 px-4 py-3 text-xs font-bold text-white shadow-[0_10px_24px_-8px_rgba(225,29,72,0.5)] transition hover:bg-rose-700 disabled:opacity-50 sm:text-sm"
+                className={`inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-bold transition disabled:opacity-50 sm:text-sm ${
+                  report.verdict === 'do_not_pay'
+                    ? 'bg-rose-600 text-white shadow-[0_10px_24px_-8px_rgba(225,29,72,0.5)] hover:bg-rose-700'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
               >
                 <Flag className="h-4 w-4" />
                 <span>
@@ -336,7 +343,7 @@ ${caseData.text.slice(0, 800)}`;
             </h3>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {report.questions.map((q) => {
               const draftVal = answerDrafts[q.key] ?? '';
               const isPayee = q.key === 'payee_name';
@@ -428,7 +435,7 @@ ${caseData.text.slice(0, 800)}`;
       )}
 
       {/* 3. SPLIT WORKBENCH: EVIDENCE LIST + HIGHLIGHTED OFFER TEXT */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
           <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-slate-100/85 p-1.5 shadow-inner">
             <button
@@ -607,7 +614,7 @@ ${caseData.text.slice(0, 800)}`;
               <CopyButton text={incidentSummary} label="Copy Evidence Pack" />
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {report.advice.if_already_shared.map((step, i) => (
                 <div
                   key={i}
@@ -651,7 +658,7 @@ ${caseData.text.slice(0, 800)}`;
           </div>
         )}
 
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           {/* Card 1: Next Steps + Questions */}
           <div className="glass-panel rounded-3xl p-5 space-y-4">
             <h4 className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">

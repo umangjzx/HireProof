@@ -203,8 +203,11 @@ def scam_graph(st):
     out = []
     for m in store.seen_before(pairs, st["case_id"]):
         if m["confirmed"]:
+            # Money to a confirmed scam account is always Do Not Pay. Phones and domains are not fixed
+            # rules, because scammers also quote a real company's contacts.
+            rule = {"rule": "confirmed_upi"} if m["kind"] == "upi" else {}
             out.append(ev(check, "red", f"{m['kind'].upper()} {m['value']} is in a confirmed scam report",
-                          "Confirmed by placement cell staff.", "HireProof scam graph", quote=quote_for(st["text"], m["value"])))
+                          "Confirmed by placement cell staff.", "HireProof scam graph", quote=quote_for(st["text"], m["value"]), **rule))
         else:
             out.append(ev(check, "amber", f"{m['kind'].upper()} {m['value']} was reported by {m['reports']} other student(s)",
                           "Not reviewed by staff yet.", "HireProof scam graph", quote=quote_for(st["text"], m["value"])))

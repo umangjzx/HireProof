@@ -186,7 +186,7 @@ export const InvestigationTheater: React.FC<InvestigationTheaterProps> = ({
         </div>
 
         {/* 5 Specialist Agents Grid */}
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {AGENTS.map((agent) => {
             const Icon = agent.icon;
             const items = evidence.filter((e) => e.agent === agent.key);

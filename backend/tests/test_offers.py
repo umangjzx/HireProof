@@ -167,3 +167,33 @@ def test_ai_opinion_needs_a_second_warning_to_block(client, monkeypatch, opinion
     from app import graph
     monkeypatch.setattr(graph.llm, "ask_json", lambda s, u, schema, n=200: {"verdict": opinion} if "verdict" in schema["properties"] else None)
     assert check(client, text)[1]["verdict"] == verdict
+
+
+def test_scan_finishes_and_is_saved_when_the_phone_disconnects(client):
+    import time
+
+    from app import main
+    case_id = client.post("/api/cases", data={"text": GOOD}).json()["id"]
+    main.run_case(case_id)  # nobody reads the stream
+    for _ in range(100):
+        if case_id not in main._running:
+            break
+        time.sleep(0.05)
+    assert client.get(f"/api/cases/{case_id}").json()["verdict"] == "safe"
+
+
+def test_times_carry_their_time_zone(client):
+    case_id = check(client, SCAM)[0]["id"]
+    client.post(f"/api/cases/{case_id}/report")
+    assert client.get(f"/api/cases/{case_id}").json()["created"].endswith("+00:00")
+    assert client.get("/api/portal/reports", headers=STAFF).json()[0]["created"].endswith("+00:00")
+
+
+def test_confirmed_scam_upi_blocks_but_a_quoted_phone_does_not(client):
+    case_id = check(client, SCAM + "\nCall 98765 43210")[0]["id"]
+    rid = client.post(f"/api/cases/{case_id}/report").json()["report_id"]
+    client.patch(f"/api/portal/reports/{rid}", headers=STAFF, json={"status": "confirmed_scam"})
+    upi = check(client, "We have an opening for you at Greenfield Works. Our contact is hr.bright@okaxis and we will speak on Monday.")
+    phone = check(client, "We have an opening for you at Greenfield Works. Our office number is 98765 43210 and we will speak on Monday.")
+    assert upi[1]["verdict"] == "do_not_pay"
+    assert phone[1]["verdict"] == "verify"

@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { OFFER_SAMPLES } from '../data/samples';
+import type { RecentCaseItem } from '../types';
 
 interface OfferScannerProps {
   text: string;
@@ -27,7 +28,11 @@ interface OfferScannerProps {
   isSubmitting: boolean;
   error: string | null;
   onSubmit: (overrideText?: string) => void;
+  recentCases: RecentCaseItem[];
+  onSelectRecent: (id: string) => void;
 }
+
+const VERDICT_TEXT = { do_not_pay: 'Do Not Pay', verify: 'Verify', safe: 'Safe' };
 
 const MAX_TEXT_LENGTH = 20000;
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -40,8 +45,11 @@ export const OfferScanner: React.FC<OfferScannerProps> = ({
   isSubmitting,
   error,
   onSubmit,
+  recentCases,
+  onSelectRecent,
 }) => {
   const [dragActive, setDragActive] = useState(false);
+  const [pasteBlocked, setPasteBlocked] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -87,27 +95,28 @@ export const OfferScanner: React.FC<OfferScannerProps> = ({
     try {
       const clip = await navigator.clipboard.readText();
       if (clip) onTextChange(clip.slice(0, MAX_TEXT_LENGTH));
+      setPasteBlocked(!clip);
     } catch {
-      // Clipboard permissions may be blocked; ignore silently
+      setPasteBlocked(true);
     }
   };
 
   const canSubmit = !isSubmitting && (text.trim().length >= 15 || file !== null);
 
   return (
-    <section className="relative mx-auto max-w-5xl space-y-9">
+    <section className="relative mx-auto max-w-5xl space-y-6 sm:space-y-9">
       {/* Ambient Prism Glow Orbs behind Hero */}
       <div className="pointer-events-none absolute -top-12 left-8 h-56 w-56 rounded-full bg-sky-300/25 blur-3xl animate-float-slow" />
       <div className="pointer-events-none absolute -top-8 right-6 h-60 w-60 rounded-full bg-violet-300/22 blur-3xl" />
 
       {/* Hero Banner */}
       <div className="relative space-y-5 pt-2 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-sky-200/90 bg-white/85 px-4 py-1.5 text-xs font-semibold text-sky-700 shadow-[0_8px_24px_-10px_rgba(14,165,233,0.45)] backdrop-blur-md">
+        <div className="hidden items-center gap-2 rounded-full border border-sky-200/90 sm:inline-flex bg-white/85 px-4 py-1.5 text-xs font-semibold text-sky-700 shadow-[0_8px_24px_-10px_rgba(14,165,233,0.45)] backdrop-blur-md">
           <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
           <span>Multi-Agent Offer Firewall · Live Evidence Engine</span>
         </div>
 
-        <h1 className="font-display text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
           Don&apos;t judge how the offer looks.{' '}
           <span className="block bg-gradient-to-r from-sky-600 via-indigo-600 to-emerald-500 bg-clip-text text-transparent sm:inline">
             Investigate the claim.
@@ -116,12 +125,12 @@ export const OfferScanner: React.FC<OfferScannerProps> = ({
 
         <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
           Paste a WhatsApp message, recruiter email, or drop an offer letter PDF, screenshot, or
-          UPI QR code. Five autonomous agents cross-verify the company, domain age, DMARC, scam
-          graph, and payment traps before you ever pay or share IDs.
+          UPI QR code. HireProof checks the company, the sender and the money request before you
+          pay or share your ID.
         </p>
 
         {/* Futuristic Capability Telemetry Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 text-xs">
+        <div className="hidden flex-wrap items-center justify-center gap-2.5 pt-1 text-xs sm:flex">
           {[
             { icon: Bot, label: '5 Specialist Agents', tone: 'text-sky-700 bg-sky-50/90 border-sky-200/80' },
             { icon: Cpu, label: 'Deterministic Safety Floor', tone: 'text-indigo-700 bg-indigo-50/90 border-indigo-200/80' },
@@ -146,7 +155,7 @@ export const OfferScanner: React.FC<OfferScannerProps> = ({
       <div className="glass-panel relative overflow-hidden rounded-[28px] p-5 sm:p-8">
         <div className="prism-top-edge pointer-events-none absolute inset-x-0 top-0 h-[2px]" />
 
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left 7 cols: Offer Text Input */}
           <div className="flex flex-col space-y-3 lg:col-span-7">
             <div className="flex items-center justify-between">
@@ -190,9 +199,11 @@ export const OfferScanner: React.FC<OfferScannerProps> = ({
               />
               <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
                 <span>
-                  {text.trim().length > 0 && text.trim().length < 15 && !file
+                  {pasteBlocked && !text
+                    ? 'Could not read your clipboard. Press and hold in the box, then tap Paste.'
+                    : text.trim().length > 0 && text.trim().length < 15 && !file
                     ? 'Enter at least 15 characters or upload a file'
-                    : 'Include sender email or links for domain & DMARC checks'}
+                    : 'Include the sender email or links for better checks'}
                 </span>
                 <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono font-medium text-slate-600">
                   {text.length.toLocaleString()} / {MAX_TEXT_LENGTH.toLocaleString()}
@@ -371,6 +382,31 @@ export const OfferScanner: React.FC<OfferScannerProps> = ({
         </div>
       </div>
 
+      {recentCases.length > 0 && (
+        <div className="space-y-3 lg:hidden">
+          <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-600">
+            Recent checks on this device
+          </h2>
+          <div className="glass-card divide-y divide-slate-200/70 overflow-hidden rounded-2xl">
+            {recentCases.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectRecent(item.id)}
+                className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-white"
+              >
+                <span className="truncate font-semibold text-slate-800">
+                  {item.company || item.role || 'Offer'}
+                </span>
+                <span className="shrink-0 text-xs font-medium text-slate-600">
+                  {item.verdict ? VERDICT_TEXT[item.verdict] : 'Not finished'}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Interactive Demo Scenarios */}
       <div className="space-y-3.5">
         <div className="flex items-center justify-between px-1">
@@ -378,11 +414,11 @@ export const OfferScanner: React.FC<OfferScannerProps> = ({
             Try Realistic Demo Scenarios (1-Click Test)
           </h2>
           <span className="text-xs font-medium text-slate-500">
-            Instant simulation with synthetic offers
+            Invented offers, real checks
           </span>
         </div>
 
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {OFFER_SAMPLES.map((sample) => {
             const cardAccent =
               sample.tone === 'danger'

@@ -26,6 +26,13 @@ Keep `compress: false` there, or live evidence may arrive all at once.
 | `src/components/` | Scanner, live view, report, placement portal, help |
 | `src/api.ts` | Calls to the backend |
 
-It is not an installable PWA yet.
+## Install on a phone
+
+The app is an installable PWA (manifest in `src/app/manifest.ts`, icons and `sw.js` in `public/`). `sw.js` stores only the
+offline page, never offers or reports. Phones install it only over HTTPS, so it must be hosted first. To try it on an Android phone now:
+
+1. Turn on USB debugging on the phone and connect it by USB.
+2. In Chrome on the computer open `chrome://inspect/#devices`, choose Port forwarding, and add `3000` to `localhost:3000`.
+3. In Chrome on the phone open `http://localhost:3000`, then choose Install app from the menu.
 
 The app listens only on this computer. It has no student login, so do not open it to a network without adding one.

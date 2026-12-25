@@ -41,7 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-900/8 bg-white/72 backdrop-blur-2xl shadow-[0_4px_30px_-14px_rgba(15,23,42,0.12)]">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-3 lg:px-8">
         {/* Brand */}
         <button
           type="button"
@@ -49,7 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
             onTabChange('scanner');
             onNewScan();
           }}
-          className="group flex items-center gap-3 text-left focus:outline-none"
+          className="group flex items-center gap-3 rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
         >
           <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 via-indigo-600 to-violet-600 shadow-[0_8px_22px_-6px_rgba(79,70,229,0.55)] transition-transform duration-200 group-hover:scale-105">
             <div className="absolute inset-[1.5px] rounded-[14px] bg-white/95" />
@@ -95,7 +95,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Center Floating Glass Pill Nav */}
         <nav
           aria-label="Primary navigation"
-          className="flex items-center rounded-full border border-slate-200/90 bg-slate-100/80 p-1 shadow-inner backdrop-blur-md"
+          className="hidden items-center rounded-full border border-slate-200/90 bg-slate-100/80 sm:flex p-1 shadow-inner backdrop-blur-md"
         >
           <button
             type="button"
@@ -133,8 +133,7 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             <BookOpen className="h-4 w-4 text-emerald-600" />
-            <span className="hidden sm:inline">How It Works &amp; Help</span>
-            <span className="sm:hidden">Safety</span>
+            <span>How It Works &amp; Help</span>
           </button>
         </nav>
 
@@ -218,8 +217,8 @@ export const Header: React.FC<HeaderProps> = ({
         <span className="inline-flex items-center gap-1.5">
           <Sparkles className="h-3 w-3 text-indigo-600" />
           <span>
-            <strong className="font-semibold text-slate-900">Golden Rule:</strong> A real company
-            hires you. It never charges you to be hired.
+            <strong className="hidden font-semibold text-slate-900 sm:inline">Golden Rule: </strong>
+            A real company never charges you to be hired.
           </span>
         </span>
       </div>

@@ -82,6 +82,7 @@ This is a working prototype, not a finished product.
 
 - Safe means no major red flags were found. It is not a guarantee.
 - There are no student accounts or rate limits yet, so do not put it on the internet as it is.
+- It can be installed on a phone, but only once it is hosted over HTTPS ([how to try it on Android now](frontend/README.md#install-on-a-phone)).
 - Small companies usually get Verify, because public directories often do not list them.
 - It works best in English, with some common Hinglish phrases.
 
