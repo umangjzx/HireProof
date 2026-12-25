@@ -13,8 +13,10 @@ Only the web server can be reached from the internet, and it gets its HTTPS cert
 
 ## Cost
 
-**This uses your student credit.** At December 2026 list prices in Korea Central, before tax: about $0.10 for each hour
-the server is on, plus about $6 a month for its disk and address, even while it is off. Left on all month, that is about $82.
+**This uses your student credit.** At December 2026 list prices in Korea Central, before tax: about $0.05 for each hour
+the server is on, plus about $6 a month for its disk and address, even while it is off. Left on all month, that is about $44.
+**For a short demo, create the server a day before and delete it afterwards:** the disk and address are charged by time,
+so three days left on is about $4.40. Deleting is the only way to stop all server charges.
 The AI adds about $0.001 for each scan, so at most about $10 a month at the default limit of 300 scans a day.
 
 The budget emails cover the server, not the AI. They are only warnings; they do not stop anything.

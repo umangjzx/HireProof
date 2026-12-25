@@ -2,6 +2,12 @@
 # Runs once, as root, when the server is created. Log: /var/log/cloud-init-output.log
 set -euo pipefail
 SITE_ADDRESS="$1"
+# Spare memory on disk, so building the app cannot fail on a 4 GB server.
+if [ ! -f /swapfile ]; then
+  fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+swapon -a
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y docker.io docker-compose-v2 docker-buildx git

@@ -2,8 +2,8 @@
 targetScope = 'resourceGroup'
 
 param location string = resourceGroup().location
-// Student accounts are allowed only some server types. This one has 2 processors and 8 GB.
-param vmSize string = 'Standard_B2s_v2'
+// Student accounts are allowed only some server types. This one has 2 processors and 4 GB.
+param vmSize string = 'Standard_B2ls_v2'
 @description('First part of the web address. Must be unique in the region.')
 param dnsLabel string
 @description('Name of the Azure AI resource, and the resource group it is in.')
@@ -17,7 +17,7 @@ param sshSource string
 param alertEmail string
 @description('Nightly shutdown, India time, as HHmm.')
 param shutdownTime string = '2230'
-param monthlyBudget int = 25
+param monthlyBudget int = 10
 @description('First day of this month.')
 param budgetStart string = utcNow('yyyy-MM-01')
 
