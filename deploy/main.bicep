@@ -2,7 +2,8 @@
 targetScope = 'resourceGroup'
 
 param location string = resourceGroup().location
-param vmSize string = 'Standard_D2as_v5'
+// Student accounts are allowed only some server types. This one has 2 processors and 8 GB.
+param vmSize string = 'Standard_B2s_v2'
 @description('First part of the web address. Must be unique in the region.')
 param dnsLabel string
 @description('Name of the Azure AI resource, and the resource group it is in.')

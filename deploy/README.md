@@ -13,8 +13,8 @@ Only the web server can be reached from the internet, and it gets its HTTPS cert
 
 ## Cost
 
-**This uses your student credit.** At December 2026 list prices in Korea Central, before tax: about $0.11 for each hour
-the server is on, plus about $6 a month for its disk and address, even while it is off. Left on all month, that is about $83.
+**This uses your student credit.** At December 2026 list prices in Korea Central, before tax: about $0.10 for each hour
+the server is on, plus about $6 a month for its disk and address, even while it is off. Left on all month, that is about $82.
 The AI adds about $0.001 for each scan, so at most about $10 a month at the default limit of 300 scans a day.
 
 The budget emails cover the server, not the AI. They are only warnings; they do not stop anything.
@@ -56,7 +56,7 @@ az provider register --namespace Microsoft.Compute --wait
 az provider register --namespace Microsoft.Network --wait
 az provider register --namespace Microsoft.DevTestLab --wait
 az provider register --namespace Microsoft.Consumption --wait
-az vm list-usage --location koreacentral --output table     # needs 2 free "Total Regional vCPUs"
+az vm list-usage --location koreacentral --output table     # needs 2 free in "Total Regional vCPUs" and in "Standard Bsv2 Family vCPUs"
 ssh-keygen -t ed25519 -f $HOME\.ssh\hireproof
 az group create --name rg-hireproof --location koreacentral
 ```
