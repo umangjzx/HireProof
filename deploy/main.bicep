@@ -13,8 +13,8 @@ param aiGroup string = 'hireproof-ai'
 param sshPublicKey string
 @description('The only internet address allowed to sign in to the server.')
 param sshSource string
-@description('Gets budget and shutdown emails.')
-param alertEmail string
+@description('Optional. Gets budget and shutdown emails. Budget emails always go to the owner of the subscription too.')
+param alertEmail string = ''
 @description('Nightly shutdown, India time, as HHmm.')
 param shutdownTime string = '2230'
 param monthlyBudget int = 10
@@ -158,7 +158,7 @@ resource shutdown 'Microsoft.DevTestLab/schedules@2018-09-15' = {
     timeZoneId: 'India Standard Time'
     targetResourceId: vm.id
     notificationSettings: {
-      status: 'Enabled'
+      status: empty(alertEmail) ? 'Disabled' : 'Enabled'
       timeInMinutes: 30
       emailRecipient: alertEmail
     }
@@ -173,8 +173,8 @@ resource budget 'Microsoft.Consumption/budgets@2023-11-01' = {
     timeGrain: 'Monthly'
     timePeriod: { startDate: budgetStart }
     notifications: {
-      half: { enabled: true, operator: 'GreaterThan', threshold: 50, contactEmails: [alertEmail] }
-      most: { enabled: true, operator: 'GreaterThan', threshold: 90, contactEmails: [alertEmail] }
+      half: { enabled: true, operator: 'GreaterThan', threshold: 50, contactEmails: empty(alertEmail) ? [] : [alertEmail], contactRoles: ['Owner'] }
+      most: { enabled: true, operator: 'GreaterThan', threshold: 90, contactEmails: empty(alertEmail) ? [] : [alertEmail], contactRoles: ['Owner'] }
     }
   }
 }

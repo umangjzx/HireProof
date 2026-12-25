@@ -65,9 +65,11 @@ az group create --name rg-hireproof --location koreacentral
 
 ```powershell
 az deployment group create --resource-group rg-hireproof --template-file deploy/main.bicep `
-  --parameters dnsLabel=YOUR-NAME aiName=YOUR-AI-NAME alertEmail=YOU@EXAMPLE.COM sshSource=YOUR.IP.ADDRESS `
+  --parameters dnsLabel=YOUR-NAME aiName=YOUR-AI-NAME sshSource=YOUR.IP.ADDRESS `
   sshPublicKey="$(Get-Content $HOME\.ssh\hireproof.pub)" --query properties.outputs
 ```
+
+Budget emails go to the owner of the subscription. Add `alertEmail=YOU@EXAMPLE.COM` to send them there too, with a warning before each nightly shutdown.
 
 Use `what-if` in place of `create` to see the changes without making them. After creation, allow time for the server
 to build the app. The result shows the web address and the sign-in command.
@@ -92,6 +94,13 @@ On the server (`ssh -i $HOME\.ssh\hireproof azureuser@YOUR-ADDRESS`):
 | Update the app | `cd /opt/hireproof && sudo git pull && cd deploy && sudo docker compose up -d --build` |
 
 To delete the server **and every saved case**: `az group delete --name rg-hireproof`. This cannot be undone.
+
+If sign-in times out, your internet address has changed. Allow the new one:
+
+```powershell
+az network nsg rule update --resource-group rg-hireproof --nsg-name hireproof-nsg --name ssh `
+  --source-address-prefixes (Invoke-RestMethod https://api.ipify.org)
+```
 
 ## Usage limits
 
