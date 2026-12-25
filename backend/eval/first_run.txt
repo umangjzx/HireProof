@@ -1,0 +1,32 @@
+
+HireProof | practice | 15 scams, 15 genuine | 145s
+  Scams blocked (Do Not Pay):        7/15
+  Scams held (Verify):               8/15
+  Scams wrongly marked Safe:         0/15
+  Genuine wrongly blocked:           2/15
+  Genuine sent to Verify:            11/15
+  Genuine marked Safe:               2/15
+
+HireProof | exam | 15 scams, 15 genuine | 144s
+  Scams blocked (Do Not Pay):        7/15
+  Scams held (Verify):               8/15
+  Scams wrongly marked Safe:         0/15
+  Genuine wrongly blocked:           5/15
+  Genuine sent to Verify:            8/15
+  Genuine marked Safe:               2/15
+
+Plain AI prompt | practice | 15 scams, 15 genuine | 80s
+  Scams blocked (Do Not Pay):        11/15
+  Scams held (Verify):               3/15
+  Scams wrongly marked Safe:         1/15
+  Genuine wrongly blocked:           1/15
+  Genuine sent to Verify:            10/15
+  Genuine marked Safe:               4/15
+
+Plain AI prompt | exam | 15 scams, 15 genuine | 75s
+  Scams blocked (Do Not Pay):        13/15
+  Scams held (Verify):               2/15
+  Scams wrongly marked Safe:         0/15
+  Genuine wrongly blocked:           1/15
+  Genuine sent to Verify:            6/15
+  Genuine marked Safe:               8/15

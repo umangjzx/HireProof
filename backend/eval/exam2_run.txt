@@ -1,0 +1,7 @@
+| Unseen exam, 25 Dec 2026, `llama3.2` | Scams blocked | Scams marked Safe | Genuine wrongly blocked | Genuine marked Safe |
+|---|---|---|---|---|
+| HireProof, original version | 9/30 | 0/30 | 1/30 | 5/30 |
+| **HireProof, now** | **17/30** | **0/30** | **2/30** | **5/30** |
+| One plain prompt to the same model | 24/30 | 0/30 | 1/30 | 10/30 |
+| What-if: AI opinion alone may block | 27/30 | - | 2/30 | - |
+

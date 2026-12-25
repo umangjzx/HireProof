@@ -1,0 +1,24 @@
+flowchart LR
+    S([Student<br/>forwards offer]) -->|1| API[FastAPI<br/>upload +<br/>PII redaction]
+    API -->|2| IN[OCR / QR / speech<br/>claim extractor]
+    IN -->|3| SUP{{Supervisor<br/>Agent}}
+    SUP -.->|needs proof| S
+    SUP <-->|4| C[Company agent]
+    SUP <-->|4| R[Recruiter agent]
+    SUP <-->|4| F[Financial scam agent]
+    SUP <-->|4| O[Authenticity agent]
+    SUP <-->|4| T[Threat intel agent]
+    C --> SRC[(Web, RDAP,<br/>careers pages,<br/>MCA / GSTIN,<br/>scam graph)]
+    R --> SRC
+    F --> SRC
+    O --> SRC
+    T --> SRC
+    SUP -->|5| RULE[Safety rules<br/>in code]
+    RULE -->|6| REP([Verdict +<br/>evidence report])
+    REP -->|7| PC[Placement cell<br/>portal + dashboard]
+    classDef user fill:#0E3329,stroke:#2EE59D,color:#F5F7FF
+    classDef agent fill:#241B4A,stroke:#9B7BFF,color:#F5F7FF
+    classDef rule fill:#3A1424,stroke:#FF4D5E,color:#F5F7FF
+    class S,REP user
+    class SUP,C,R,F,O,T agent
+    class RULE rule

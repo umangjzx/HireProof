@@ -1,0 +1,8 @@
+
+HireProof | exam | 15 scams, 15 genuine | 0s
+  Scams blocked (Do Not Pay):        8/15
+  Scams held (Verify):               7/15
+  Scams wrongly marked Safe:         0/15
+  Genuine wrongly blocked:           5/15
+  Genuine sent to Verify:            8/15
+  Genuine marked Safe:               2/15

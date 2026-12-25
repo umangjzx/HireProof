@@ -1,0 +1,14 @@
+# Private or machine-made files
+.env
+.env.*
+!.env.example
+*.db
+.venv/
+node_modules/
+.next/
+__pycache__/
+.pytest_cache/
+# Old Vite version, kept only on this computer
+frontend-vite-backup/
+# Office lock files
+~$*

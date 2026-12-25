@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-pearl: #F4F7FC;
+  --color-ice: #EEF3FB;
+  --color-ink: #0F172A;
+  --color-electric-sky: #0EA5E9;
+  --color-neural-indigo: #6366F1;
+  --color-prism-violet: #7C3AED;
+  --color-verdict-safe: #059669;
+  --color-verdict-verify: #D97706;
+  --color-verdict-danger: #E11D48;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #F4F7FC;
+  color: #0F172A;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+code, pre, .font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Futuristic iridescent daylight mesh + precision blueprint micro-grid */
+.bg-prism-canvas {
+  background-color: #F4F7FC;
+  background-image:
+    radial-gradient(ellipse 75% 48% at 15% -5%, rgba(14, 165, 233, 0.16), transparent 62%),
+    radial-gradient(ellipse 65% 45% at 88% 0%, rgba(124, 58, 237, 0.12), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 50% 100%, rgba(16, 185, 129, 0.08), transparent 65%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+}
+
+/* Frosted white aerospace glass panel */
+.glass-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 251, 255, 0.88) 100%);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.95) inset,
+    0 22px 54px -20px rgba(15, 23, 42, 0.13),
+    0 6px 20px -8px rgba(14, 165, 233, 0.09);
+  backdrop-filter: blur(22px) saturate(155%);
+}
+
+/* Lighter inner elevated glass card */
+.glass-card {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.9) inset,
+    0 10px 28px -16px rgba(15, 23, 42, 0.12);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Prismatic holographic top border highlight */
+.prism-top-edge {
+  background: linear-gradient(90deg, transparent 0%, rgba(14, 165, 233, 0.7) 25%, rgba(99, 102, 241, 0.75) 55%, rgba(16, 185, 129, 0.65) 80%, transparent 100%);
+}
+
+/* Futuristic primary button shimmer */
+.btn-futuristic {
+  background: linear-gradient(135deg, #0284C7 0%, #4F46E5 55%, #7C3AED 100%);
+  background-size: 180% 180%;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.35) inset,
+    0 14px 30px -10px rgba(79, 70, 229, 0.52),
+    0 4px 12px -4px rgba(14, 165, 233, 0.35);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, background-position 0.4s ease;
+}
+
+.btn-futuristic:hover:not(:disabled) {
+  background-position: 100% 50%;
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.45) inset,
+    0 18px 36px -10px rgba(79, 70, 229, 0.6),
+    0 6px 16px -4px rgba(14, 165, 233, 0.45);
+}
+
+.btn-futuristic:active:not(:disabled) {
+  transform: translateY(0px) scale(0.99);
+}
+
+/* Scanner sweep beam animation (crisp sky/indigo light beam) */
+@keyframes scanBeam {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(420%);
+    opacity: 0;
+  }
+}
+
+.animate-scan-beam {
+  animation: scanBeam 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.1s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideUpFade 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+@keyframes flowSignal {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-signal-bar {
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.12) 0%, #0EA5E9 35%, #6366F1 65%, rgba(124, 58, 237, 0.12) 100%);
+  background-size: 200% 100%;
+  animation: flowSignal 2.2s linear infinite;
+}
+
+/* Light sleek scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(226, 232, 240, 0.45);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.32);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
+}
