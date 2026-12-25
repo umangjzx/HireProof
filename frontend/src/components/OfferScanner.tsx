@@ -30,6 +30,8 @@ interface OfferScannerProps {
   onSubmit: (overrideText?: string) => void;
   recentCases: RecentCaseItem[];
   onSelectRecent: (id: string) => void;
+  /** The AI is run by an outside company, so students must be told. */
+  outsideAi: string | null;
 }
 
 const VERDICT_TEXT = { do_not_pay: 'Do Not Pay', verify: 'Verify', safe: 'Safe' };
@@ -47,6 +49,7 @@ export const OfferScanner: React.FC<OfferScannerProps> = ({
   onSubmit,
   recentCases,
   onSelectRecent,
+  outsideAi,
 }) => {
   const [dragActive, setDragActive] = useState(false);
   const [pasteBlocked, setPasteBlocked] = useState(false);
@@ -342,6 +345,12 @@ export const OfferScanner: React.FC<OfferScannerProps> = ({
                   <span className="font-bold text-slate-900">Privacy-first by design:</span>{' '}
                   Aadhaar, PAN, and bank numbers are automatically redacted before AI analysis.
                   Uploads are discarded immediately after reading.
+                  {outsideAi && (
+                    <span className="mt-1.5 block">
+                      The rest of the offer text, including names and phone numbers, is sent to an outside AI service
+                      ({outsideAi}) to be read.
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

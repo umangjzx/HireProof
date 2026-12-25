@@ -2,9 +2,12 @@
 targetScope = 'resourceGroup'
 
 param location string = resourceGroup().location
-param vmSize string = 'Standard_D4as_v5'
+param vmSize string = 'Standard_D2as_v5'
 @description('First part of the web address. Must be unique in the region.')
 param dnsLabel string
+@description('Name of the Azure AI resource, and the resource group it is in.')
+param aiName string
+param aiGroup string = 'hireproof-ai'
 @description('Public half of your SSH key.')
 param sshPublicKey string
 @description('The only internet address allowed to sign in to the server.')
@@ -19,6 +22,12 @@ param budgetStart string = utcNow('yyyy-MM-01')
 
 var name = 'hireproof'
 param adminUser string = 'azureuser'
+
+// Its key goes straight to the server, so nobody has to copy it.
+resource ai 'Microsoft.CognitiveServices/accounts@2024-10-01' existing = {
+  name: aiName
+  scope: resourceGroup(aiGroup)
+}
 
 resource nsg 'Microsoft.Network/networkSecurityGroups@2024-01-01' = {
   name: '${name}-nsg'
@@ -124,7 +133,7 @@ resource vm 'Microsoft.Compute/virtualMachines@2024-03-01' = {
     osProfile: {
       computerName: name
       adminUsername: adminUser
-      customData: base64('#!/bin/bash\ncat > /root/setup.sh <<"END_SETUP"\n${replace(loadTextContent('setup.sh'), '\r', '')}\nEND_SETUP\nbash /root/setup.sh ${ip.properties.dnsSettings.fqdn}\n')
+      customData: base64('#!/bin/bash\ncat > /root/setup.sh <<"END_SETUP"\n${replace(loadTextContent('setup.sh'), '\r', '')}\nEND_SETUP\n(umask 077; printf "AZURE_AI_URL=https://${aiName}.openai.azure.com\\nAZURE_AI_KEY=${ai.listKeys().key1}\\n" > /root/ai.env)\nbash /root/setup.sh ${ip.properties.dnsSettings.fqdn}\n')
       linuxConfiguration: {
         disablePasswordAuthentication: true
         ssh: {

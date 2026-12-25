@@ -1,6 +1,7 @@
 # Put HireProof online with Azure for Students
 
-This creates one Ubuntu server that runs everything: website, backend, database and AI model.
+This creates one Ubuntu server that runs the website, backend and database. The AI is a separate Azure AI
+model, so **offer text, including names and phone numbers, goes to Microsoft Azure**. The app tells students so.
 Only the web server can be reached from the internet, and it gets its HTTPS certificate by itself.
 
 | File | Job |
@@ -12,17 +13,36 @@ Only the web server can be reached from the internet, and it gets its HTTPS cert
 
 ## Cost
 
-**This uses your student credit.** At December 2026 list prices in Korea Central, before tax: about $0.21 for each hour
-the server is on, plus about $6 a month for its disk and address, even while it is off. Left on all month, that is about $161.
-The budget emails are only warnings; they do not stop anything.
+**This uses your student credit.** At December 2026 list prices in Korea Central, before tax: about $0.11 for each hour
+the server is on, plus about $6 a month for its disk and address, even while it is off. Left on all month, that is about $83.
+The AI adds about $0.001 for each scan, so at most about $10 a month at the default limit of 300 scans a day.
+
+The budget emails cover the server, not the AI. They are only warnings; they do not stop anything.
+
+## Create the AI model
+
+`YOUR-AI-NAME` must be unique in all of Azure. There is no charge while nobody uses it.
+
+```powershell
+az provider register --namespace Microsoft.CognitiveServices --wait
+az group create --name hireproof-ai --location koreacentral
+az cognitiveservices account create --name YOUR-AI-NAME --resource-group hireproof-ai --location koreacentral `
+  --kind AIServices --sku S0 --custom-domain YOUR-AI-NAME
+az cognitiveservices account deployment create --name YOUR-AI-NAME --resource-group hireproof-ai `
+  --deployment-name gpt-4.1-mini --model-name gpt-4.1-mini --model-version 2025-04-14 --model-format OpenAI `
+  --sku-name GlobalStandard --sku-capacity 100
+```
+
+Microsoft plans to retire `gpt-4.1-mini` on 14 April 2027. Before then, create another model, test it with `backend/eval/run_eval.py`
+and set `AZURE_AI_MODEL` in `deploy/.env`. If the model stops answering, HireProof still works, with the fixed rules only.
 
 ## Test on your own computer first
 
-Needs Docker Desktop, and Ollama running with `llama3.2`. In PowerShell, from the main folder:
+Needs Docker Desktop, and `STAFF_TOKEN`, `AZURE_AI_URL` and `AZURE_AI_KEY` in `backend/.env`. In PowerShell, from the main folder:
 
 ```powershell
-$env:SITE_ADDRESS=":80"; $env:STAFF_TOKEN="local-test-only"
-docker compose -f deploy/compose.yml -f deploy/compose.local.yml up -d --build
+$env:SITE_ADDRESS=":80"
+docker compose --env-file backend/.env -f deploy/compose.yml -f deploy/compose.local.yml up -d --build
 ```
 
 Open http://localhost:8080. To stop, use the same command with `down` in place of `up -d --build`.
@@ -36,19 +56,19 @@ az provider register --namespace Microsoft.Compute --wait
 az provider register --namespace Microsoft.Network --wait
 az provider register --namespace Microsoft.DevTestLab --wait
 az provider register --namespace Microsoft.Consumption --wait
-az vm list-usage --location koreacentral --output table     # needs 4 free "Total Regional vCPUs"
+az vm list-usage --location koreacentral --output table     # needs 2 free "Total Regional vCPUs"
 ssh-keygen -t ed25519 -f $HOME\.ssh\hireproof
 az group create --name rg-hireproof --location koreacentral
 ```
 
 ```powershell
 az deployment group create --resource-group rg-hireproof --template-file deploy/main.bicep `
-  --parameters dnsLabel=YOUR-NAME alertEmail=YOU@EXAMPLE.COM sshSource=YOUR.IP.ADDRESS `
+  --parameters dnsLabel=YOUR-NAME aiName=YOUR-AI-NAME alertEmail=YOU@EXAMPLE.COM sshSource=YOUR.IP.ADDRESS `
   sshPublicKey="$(Get-Content $HOME\.ssh\hireproof.pub)" --query properties.outputs
 ```
 
 Use `what-if` in place of `create` to see the changes without making them. After creation, allow time for the server
-to build the app and download the AI model. The result shows the web address and the sign-in command.
+to build the app. The result shows the web address and the sign-in command.
 
 ## Use it
 

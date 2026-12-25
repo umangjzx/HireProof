@@ -7,9 +7,15 @@ BASE = Path(__file__).resolve().parent.parent
 load_dotenv(BASE / ".env")
 
 DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{(BASE / 'hireproof.db').as_posix()}"
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama")  # "ollama" or "none"
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama")  # "ollama", "azure", "openrouter" or "none"
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:latest")
+# Azure and OpenRouter are outside companies: with either one, offer text leaves this computer.
+AZURE_AI_URL = os.getenv("AZURE_AI_URL", "").rstrip("/")  # like https://NAME.openai.azure.com
+AZURE_AI_KEY = os.getenv("AZURE_AI_KEY", "")
+AZURE_AI_MODEL = os.getenv("AZURE_AI_MODEL", "gpt-4.1-mini")  # the deployment name
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-oss-120b")
 LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "45"))
 STAFF_TOKEN = os.getenv("STAFF_TOKEN", "")  # empty = portal switched off
 FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000")

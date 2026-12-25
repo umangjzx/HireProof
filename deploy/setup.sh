@@ -9,6 +9,8 @@ systemctl enable --now docker
 [ -d /opt/hireproof ] || git clone --depth 1 https://github.com/umangjzx/HireProof.git /opt/hireproof
 cd /opt/hireproof/deploy
 if [ ! -f .env ]; then
-  (umask 077; printf 'SITE_ADDRESS=%s\nSTAFF_TOKEN=%s\n' "$SITE_ADDRESS" "$(openssl rand -hex 24)" > .env)
+  # main.bicep leaves the Azure AI address and key in /root/ai.env.
+  (umask 077; { printf 'SITE_ADDRESS=%s\nSTAFF_TOKEN=%s\n' "$SITE_ADDRESS" "$(openssl rand -hex 24)"; cat /root/ai.env; } > .env)
+  rm /root/ai.env
 fi
 docker compose up -d --build

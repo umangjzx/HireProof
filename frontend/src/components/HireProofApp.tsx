@@ -399,6 +399,7 @@ export function HireProofApp() {
               <>
               <InstallPrompt />
               <OfferScanner
+                outsideAi={{ azure: 'Microsoft Azure', openrouter: 'OpenRouter' }[health?.llm ?? ''] ?? null}
                 text={offerText}
                 onTextChange={setOfferText}
                 file={offerFile}

@@ -30,7 +30,7 @@ flowchart LR
 - **Fixed safety rules** are plain code. A request for a fee, OTP, UPI PIN or card details means Do Not Pay, whatever the AI says.
 - **The AI's own opinion** is only one warning. It can never make an offer Safe.
 - **Reported scams** help warn the next student, through a portal for the placement cell.
-- **Privacy:** the AI runs on the same computer as HireProof, not with an outside company, and Aadhaar, PAN and bank numbers are hidden before it reads the offer. Links in offers are never opened.
+- **Privacy:** by default the AI runs on the same computer as HireProof, not with an outside company, and Aadhaar, PAN and bank numbers are hidden before it reads the offer. If you switch the AI to Azure or OpenRouter, the rest of the offer text goes to an outside company, and the app tells students so. Links in offers are never opened.
 
 ## Run it
 
@@ -92,7 +92,7 @@ This is a working prototype, not a finished product.
 
 ## Built with
 
-Next.js, React, Tailwind CSS, FastAPI, LangGraph, Ollama (`llama3.2`), SQLite, Tesseract and OpenCV.
+Next.js, React, Tailwind CSS, FastAPI, LangGraph, Ollama (`llama3.2`) or Azure AI (`gpt-4.1-mini`), SQLite, Tesseract and OpenCV.
 
 | Folder | What is inside |
 |---|---|

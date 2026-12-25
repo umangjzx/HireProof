@@ -3,4 +3,4 @@
 *.db
 __pycache__/
 .pytest_cache/
-eval/.cache.json
+eval/.cache*.json

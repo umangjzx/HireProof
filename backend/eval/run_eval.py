@@ -7,7 +7,7 @@ practice + exam (offers.jsonl): both now used for tuning. exam2, exam3 (own file
     add --no-model to test without AI, --show to list mistakes
 
 Company directory, domain age and DNS answers come from the data file, so runs are repeatable
-and need no internet. Model answers are cached in eval/.cache.json (delete it to ask again).
+and need no internet. Model answers are cached in eval/.cache*.json (delete them to ask again).
 Reading uses the model; the Supervisor plans by rules here to keep runs short.
 """
 import argparse
@@ -25,6 +25,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--split", choices=["practice", "exam", "exam2", "exam3"], required=True)
 ap.add_argument("--plain", action="store_true")
 ap.add_argument("--no-model", action="store_true")
+ap.add_argument("--real-names", action="store_true", help="the AI sees .in instead of .example, which stronger models know is made up")
 ap.add_argument("--save", help="write {id: verdict} to this file")
 ap.add_argument("--show", action="store_true")
 args = ap.parse_args()
@@ -36,7 +37,10 @@ from app import config, extract, graph, llm, store, tools  # noqa: E402
 from app.intake import clean, unread_script  # noqa: E402
 from app.redact import redact  # noqa: E402
 
-CACHE = HERE / ".cache.json"
+OUTSIDE = {"openrouter": config.OPENROUTER_MODEL, "azure": f"azure/{config.AZURE_AI_MODEL}"}.get(config.LLM_PROVIDER)
+MODEL = OUTSIDE or config.OLLAMA_MODEL
+# One file per outside model, so several can be tested at the same time.
+CACHE = HERE / (f".cache-{MODEL.replace('/', '-')}.json" if OUTSIDE else ".cache.json")
 cache = json.loads(CACHE.read_text("utf-8")) if CACHE.exists() else {}
 real_ask = llm.ask_json
 
@@ -44,14 +48,17 @@ real_ask = llm.ask_json
 def cached_ask(system, user, schema, max_tokens=200):
     if args.no_model or "check" in schema["properties"]:
         return None
-    key = hashlib.sha256(json.dumps([config.OLLAMA_MODEL, system, user, schema]).encode()).hexdigest()
+    if args.real_names:
+        user = user.replace(".example", ".in")
+    key = hashlib.sha256(json.dumps([MODEL, system, user, schema]).encode()).hexdigest()
     if key not in cache:
         out = real_ask(system, user, schema, max_tokens)
         if out is None:
-            sys.exit("The model did not answer. Is Ollama running? Use --no-model to test without it.")
+            sys.exit("The model did not answer. Is Ollama running, or the Azure or OpenRouter key set? Use --no-model to test without it.")
         cache[key] = out
         CACHE.write_text(json.dumps(cache), "utf-8")
-    return cache[key]
+    out = cache[key]
+    return {k: v.replace(".in", ".example") if v else v for k, v in out.items()} if args.real_names else out
 
 
 llm.ask_json = cached_ask

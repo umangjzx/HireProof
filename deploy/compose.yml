@@ -22,9 +22,11 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: sqlite:////data/hireproof.db
-      OLLAMA_URL: http://ollama:11434
-      OLLAMA_MODEL: llama3.2:latest
-      LLM_TIMEOUT: "90"
+      # Offer text goes to this Azure AI model. The app tells students so.
+      LLM_PROVIDER: azure
+      AZURE_AI_URL: ${AZURE_AI_URL:?Set AZURE_AI_URL in deploy/.env}
+      AZURE_AI_KEY: ${AZURE_AI_KEY:?Set AZURE_AI_KEY in deploy/.env}
+      AZURE_AI_MODEL: ${AZURE_AI_MODEL:-gpt-4.1-mini}
       STAFF_TOKEN: ${STAFF_TOKEN:?Set STAFF_TOKEN in deploy/.env}
       TRUST_PROXY: "1"
       # Students on one college network share an address, so this is not too low.
@@ -37,24 +39,7 @@ services:
     # A hostile file can use a lot of memory. This stops it from taking the whole server down.
     mem_limit: 3g
 
-  ollama:
-    image: ollama/ollama:latest
-    restart: unless-stopped
-    environment:
-      OLLAMA_NUM_PARALLEL: "1"
-    volumes: [models:/root/.ollama]
-
-  # Downloads the AI model once (about 2 GB), then stops.
-  model:
-    image: ollama/ollama:latest
-    environment:
-      OLLAMA_HOST: http://ollama:11434
-    entrypoint: ["/bin/sh", "-c", "until ollama list >/dev/null 2>&1; do sleep 2; done; ollama show llama3.2:latest >/dev/null 2>&1 || ollama pull llama3.2:latest"]
-    depends_on: [ollama]
-    restart: on-failure
-
 volumes:
   caddy_data:
   caddy_config:
   db:
-  models:
